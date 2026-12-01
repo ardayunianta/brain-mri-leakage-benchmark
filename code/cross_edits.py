@@ -185,12 +185,14 @@ if __name__ == "__main__":
         hx = load_img(os.path.join(ROOT, "data/brain-tumor-mri-dataset", h.rel_path))
         tp = transplant(hx, x, m, rng)
         tc = transplant_control(hx, x, m, rng)
-        panels = [(x, f"donor ({t.label})"), (hx, "host (no tumour)"), (tp[0] if tp else hx, "transplant"),
+        panels = [(x, f"donor ({t.label})"), (hx, "host (no tumor)" if "us" in sys.argv[2:] else "host (no tumour)"), (tp[0] if tp else hx, "transplant"),
                   (tc if tc is not None else hx, "transplant control"), (erase(x, m, rng), "erase"),
                   (erase_control(x, m, rng), "erase control")]
         for j, (im, ttl) in enumerate(panels):
             axs[i, j].imshow(im if im is not None else x, cmap="gray", vmin=0, vmax=255)
             axs[i, j].set_title(ttl, fontsize=8); axs[i, j].axis("off")
-    os.makedirs(os.path.join(ROOT, "results/cross_pilot"), exist_ok=True)
-    fig.tight_layout(); fig.savefig(os.path.join(ROOT, "results/cross_pilot/edit_examples.png"), dpi=110)
-    print("saved results/cross_pilot/edit_examples.png")
+    # optional: python code/cross_edits.py OUT.png [us]  (us: American spelling, for the JMI version)
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "results/cross_pilot/edit_examples.png")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    fig.tight_layout(); fig.savefig(out, dpi=110)
+    print("saved", out)
