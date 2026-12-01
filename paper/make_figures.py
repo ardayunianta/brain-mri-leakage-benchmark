@@ -20,7 +20,19 @@ from PIL import Image  # noqa: E402
 from scipy.ndimage import zoom  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "paper", "figures")
+OUT = os.environ.get("FIG_OUT") or os.path.join(ROOT, "paper", "figures")
+# FIG_US=1: American spelling in all figure text (used for the JMI version, paper_jmi/make_jmi.py)
+US = os.environ.get("FIG_US") == "1"
+US_WORDS = {"tumour": "tumor", "localisation": "localization", "localised": "localized", "generalisation": "generalization",
+            "normalised": "normalized", "labelled": "labeled", "grey": "gray", "colour": "color"}
+
+
+def us(text):
+    import re as _re
+    for b, a in US_WORDS.items():
+        text = _re.sub(b, a, text)
+        text = _re.sub(b.capitalize(), a.capitalize(), text)
+    return text
 os.makedirs(OUT, exist_ok=True)
 R = lambda *p: os.path.join(ROOT, *p)
 
@@ -45,6 +57,13 @@ def panel(ax, letter, x=-0.12, y=1.04):
 
 
 def save(fig, name):
+    if US:
+        from matplotlib.text import Text
+        for t in fig.findobj(Text):
+            txt = us(t.get_text())
+            if len(txt) == 1 and txt in "abcdefgh" and t.get_fontweight() in ("bold", 700):
+                txt = "(" + txt + ")"  # JMI: panels labelled (a), (b)
+            t.set_text(txt)
     fig.savefig(os.path.join(OUT, name + ".pdf"))
     fig.savefig(os.path.join(OUT, name + ".png"), dpi=200)
     plt.close(fig)
